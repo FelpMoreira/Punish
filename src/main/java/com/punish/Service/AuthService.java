@@ -9,7 +9,6 @@ import org.mindrot.jbcrypt.BCrypt;
 
 import com.punish.Config.JwtConfig;
 import com.punish.Exception.ConflictException;
-import com.punish.Exception.NotFoundException;
 import com.punish.Exception.ValidationException;
 import com.punish.Model.Player;
 import com.punish.Model.RefreshToken;
@@ -39,7 +38,7 @@ public class AuthService {
         if(email == null || email.isBlank()) throw new ValidationException("Email é obrigatório");
         if(password == null || password.isBlank()) throw new ValidationException("Senha é obrigatoria");
         Player p = playerRepository.buscarPorEmail(email);
-        if(p == null || !BCrypt.checkpw(password, p.getPassword_hash())) throw new NotFoundException("Email ou senha inválidos");
+        if(p == null || !BCrypt.checkpw(password, p.getPassword_hash())) throw new UnauthorizedResponse("Email ou senha inválidos");
         String token = JwtConfig.generateToken(p.getId(), p.getRole());
         String refreshToken = criarRefreshToken(p.getId());
         return Map.of("token", token, "refreshToken", refreshToken, "email", email);
